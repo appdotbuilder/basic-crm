@@ -1,9 +1,20 @@
+import { db } from '../db';
+import { companiesTable } from '../db/schema';
 import { type DeleteInput } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const deleteCompany = async (input: DeleteInput): Promise<boolean> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is deleting a company from the database.
-    // Should delete the company with the given ID and return true if successful, false if not found.
-    // Note: This will cascade delete all related contacts and deals due to foreign key constraints.
-    return Promise.resolve(false);
+  try {
+    // Delete company by ID
+    const result = await db.delete(companiesTable)
+      .where(eq(companiesTable.id, input.id))
+      .returning()
+      .execute();
+
+    // Return true if a company was deleted, false if not found
+    return result.length > 0;
+  } catch (error) {
+    console.error('Company deletion failed:', error);
+    throw error;
+  }
 };

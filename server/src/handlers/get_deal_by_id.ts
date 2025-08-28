@@ -1,9 +1,28 @@
+import { db } from '../db';
+import { dealsTable } from '../db/schema';
 import { type GetByIdInput, type Deal } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const getDealById = async (input: GetByIdInput): Promise<Deal | null> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching a single deal by its ID from the database.
-    // Should return the deal data if found, or null if not found.
-    // Optionally include related company and contact information.
-    return Promise.resolve(null);
+  try {
+    const results = await db.select()
+      .from(dealsTable)
+      .where(eq(dealsTable.id, input.id))
+      .execute();
+
+    if (results.length === 0) {
+      return null;
+    }
+
+    const deal = results[0];
+    
+    // Convert numeric field back to number for the API response
+    return {
+      ...deal,
+      amount: parseFloat(deal.amount)
+    };
+  } catch (error) {
+    console.error('Failed to get deal by ID:', error);
+    throw error;
+  }
 };

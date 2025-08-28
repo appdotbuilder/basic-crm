@@ -1,8 +1,21 @@
+import { db } from '../db';
+import { contactsTable } from '../db/schema';
 import { type Contact } from '../schema';
 
 export const getContacts = async (): Promise<Contact[]> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all contacts from the database.
-    // Should return an array of all contacts with their complete data, optionally including company information.
-    return Promise.resolve([]);
+  try {
+    // Fetch all contacts from the database
+    const results = await db.select()
+      .from(contactsTable)
+      .execute();
+
+    // Return contacts with proper type conversion
+    return results.map(contact => ({
+      ...contact,
+      // No numeric conversions needed for contacts table
+    }));
+  } catch (error) {
+    console.error('Failed to fetch contacts:', error);
+    throw error;
+  }
 };

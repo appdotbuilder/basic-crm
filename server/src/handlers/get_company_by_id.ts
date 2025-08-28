@@ -1,8 +1,22 @@
+import { db } from '../db';
+import { companiesTable } from '../db/schema';
 import { type GetByIdInput, type Company } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export const getCompanyById = async (input: GetByIdInput): Promise<Company | null> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching a single company by its ID from the database.
-    // Should return the company data if found, or null if not found.
-    return Promise.resolve(null);
+  try {
+    const result = await db.select()
+      .from(companiesTable)
+      .where(eq(companiesTable.id, input.id))
+      .execute();
+
+    if (result.length === 0) {
+      return null;
+    }
+
+    return result[0];
+  } catch (error) {
+    console.error('Failed to get company by id:', error);
+    throw error;
+  }
 };

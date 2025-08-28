@@ -1,8 +1,20 @@
+import { db } from '../db';
+import { dealsTable } from '../db/schema';
 import { type Deal } from '../schema';
 
 export const getDeals = async (): Promise<Deal[]> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all deals from the database.
-    // Should return an array of all deals with their complete data, optionally including company and contact information.
-    return Promise.resolve([]);
+  try {
+    const results = await db.select()
+      .from(dealsTable)
+      .execute();
+
+    // Convert numeric amount field back to number before returning
+    return results.map(deal => ({
+      ...deal,
+      amount: parseFloat(deal.amount) // Convert string back to number
+    }));
+  } catch (error) {
+    console.error('Failed to fetch deals:', error);
+    throw error;
+  }
 };

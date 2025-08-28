@@ -1,8 +1,19 @@
+import { db } from '../db';
+import { dealsTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { type DeleteInput } from '../schema';
 
 export const deleteDeal = async (input: DeleteInput): Promise<boolean> => {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is deleting a deal from the database.
-    // Should delete the deal with the given ID and return true if successful, false if not found.
-    return Promise.resolve(false);
+  try {
+    // Delete the deal with the given ID
+    const result = await db.delete(dealsTable)
+      .where(eq(dealsTable.id, input.id))
+      .execute();
+
+    // Return true if a row was deleted, false if no deal was found
+    return (result.rowCount ?? 0) > 0;
+  } catch (error) {
+    console.error('Deal deletion failed:', error);
+    throw error;
+  }
 };
